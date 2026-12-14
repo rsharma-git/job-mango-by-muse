@@ -1,0 +1,1 @@
+ALTER TABLE goals ADD COLUMN role_types TEXT NOT NULL DEFAULT '';

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-hatch-host-theme>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>The Search</title>
+    <!-- Applies the theme Rahul selected in the main chat — its light/dark
+         and accent — to this space before the first paint. The flow is
+         one-way, main chat into the space: the shell passes the selection
+         in the URL fragment (older shells used the query string), this
+         removes the fragment copy so the app never sees it, and later
+         changes arrive by message via the SDK. Nothing here can set the
+         main chat's theme. Keep this script first in <head>. -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var hash = new URLSearchParams(location.hash.slice(1));
+          var search = new URLSearchParams(location.search);
+          var scheme = hash.get("hatch_theme") || search.get("hatch_theme");
+          var accent = hash.get("hatch_accent") || search.get("hatch_accent");
+          var accents = "blue green red purple pink orange monochrome";
+          if (scheme === "light" || scheme === "dark") {
+            root.setAttribute("data-hatch-color-scheme", scheme);
+          }
+          if (accent && accents.split(" ").indexOf(accent) !== -1) {
+            root.setAttribute("data-hatch-accent", accent);
+          }
+          if (hash.has("hatch_theme") || hash.has("hatch_accent")) {
+            hash.delete("hatch_theme");
+            hash.delete("hatch_accent");
+            var rest = hash.toString();
+            history.replaceState(
+              history.state,
+              "",
+              location.pathname + location.search + (rest ? "#" + rest : ""),
+            );
+          }
+          var current = root.getAttribute("data-hatch-color-scheme");
+          root.classList.toggle(
+            "dark",
+            current
+              ? current === "dark"
+              : matchMedia("(prefers-color-scheme: dark)").matches,
+          );
+        } catch (error) {}
+      })();
+    </script>
+    <style>
+      /* Instant shell: painted before the app bundle runs, replaced by
+         React on first render. It is a pixel-matched copy of the app's
+         own chrome — same tab bar height, icons, labels, underline,
+         composer, and themed colors as theme.css/App.tsx/ChatTab.tsx —
+         so the swap to the real UI is invisible instead of a flash of
+         different-looking skeleton. Keep these values in sync with the
+         app: if the tab bar or composer changes there, change it here.
+         The chat area itself stays empty (cached messages paint with
+         React); a loading label only fades in if loading is genuinely
+         slow, so a normal open never shows text that then vanishes. */
+      :root {
+        --boot-accent: #171717;
+        --boot-on-accent: #ffffff;
+        --boot-base: #ffffff;
+        --boot-surface-base: #ffffff;
+        --boot-border-base: #e5e5e5;
+        --boot-dim: #525252;
+        --boot-tint: 0%;
+        --boot-surface-tint: 0%;
+        --boot-border-tint: 0%;
+      }
+      :root[data-hatch-accent="blue"] { --boot-accent: #1d4ed8; }
+      :root[data-hatch-accent="green"] { --boot-accent: #15803d; }
+      :root[data-hatch-accent="red"] { --boot-accent: #b91c1c; }
+      :root[data-hatch-accent="purple"] { --boot-accent: #7e22ce; }
+      :root[data-hatch-accent="pink"] { --boot-accent: #be185d; }
+      :root[data-hatch-accent="orange"] { --boot-accent: #c2410c; }
+      /* Colored families tint the whole space, same strengths as
+         theme.css; monochrome leaves the neutrals untouched. */
+      :root[data-hatch-accent="blue"],
+      :root[data-hatch-accent="green"],
+      :root[data-hatch-accent="red"],
+      :root[data-hatch-accent="purple"],
+      :root[data-hatch-accent="pink"],
+      :root[data-hatch-accent="orange"] {
+        --boot-tint: 7%;
+        --boot-surface-tint: 4%;
+        --boot-border-tint: 22%;
+      }
+      /* Dark scheme: neutral bases flip and colored accents use the
+         lighter stop, matching theme.css. The shell's scheme wins over
+         the browser's when it sends one. */
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-hatch-color-scheme="light"]) {
+          --boot-accent: #fafafa;
+          --boot-on-accent: #0a0a0a;
+          --boot-base: #0a0a0a;
+          --boot-surface-base: #171717;
+          --boot-border-base: #262626;
+          --boot-dim: #a3a3a3;
+        }
+        :root:not([data-hatch-color-scheme="light"])[data-hatch-accent="blue"] { --boot-accent: #60a5fa; }
+        :root:not([data-hatch-color-scheme="light"])[data-hatch-accent="green"] { --boot-accent: #4ade80; }
+        :root:not([data-hatch-color-scheme="light"])[data-hatch-accent="red"] { --boot-accent: #f87171; }
+        :root:not([data-hatch-color-scheme="light"])[data-hatch-accent="purple"] { --boot-accent: #c084fc; }
+        :root:not([data-hatch-color-scheme="light"])[data-hatch-accent="pink"] { --boot-accent: #f472b6; }
+        :root:not([data-hatch-color-scheme="light"])[data-hatch-accent="orange"] { --boot-accent: #fb923c; }
+      }
+      :root[data-hatch-color-scheme="dark"] {
+        --boot-accent: #fafafa;
+        --boot-on-accent: #0a0a0a;
+        --boot-base: #0a0a0a;
+        --boot-surface-base: #171717;
+        --boot-border-base: #262626;
+        --boot-dim: #a3a3a3;
+      }
+      :root[data-hatch-color-scheme="dark"][data-hatch-accent="blue"] { --boot-accent: #60a5fa; }
+      :root[data-hatch-color-scheme="dark"][data-hatch-accent="green"] { --boot-accent: #4ade80; }
+      :root[data-hatch-color-scheme="dark"][data-hatch-accent="red"] { --boot-accent: #f87171; }
+      :root[data-hatch-color-scheme="dark"][data-hatch-accent="purple"] { --boot-accent: #c084fc; }
+      :root[data-hatch-color-scheme="dark"][data-hatch-accent="pink"] { --boot-accent: #f472b6; }
+      :root[data-hatch-color-scheme="dark"][data-hatch-accent="orange"] { --boot-accent: #fb923c; }
+      :root {
+        --boot-bg: color-mix(in srgb, var(--boot-accent) var(--boot-tint), var(--boot-base));
+        --boot-surface: color-mix(in srgb, var(--boot-accent) var(--boot-surface-tint), var(--boot-surface-base));
+        --boot-border: color-mix(in srgb, var(--boot-accent) var(--boot-border-tint), var(--boot-border-base));
+      }
+      html, body {
+        margin: 0;
+        background: var(--boot-bg);
+      }
+      .boot-shell {
+        height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+        padding-top: env(safe-area-inset-top, 0px);
+        box-sizing: border-box;
+        background: var(--boot-bg);
+        color: var(--boot-dim);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .boot-header {
+        border-bottom: 1px solid var(--boot-border);
+        background: var(--boot-bg);
+      }
+      .boot-tabs {
+        display: flex; max-width: 72rem; margin: 0 auto; padding: 0 4px;
+      }
+      @media (min-width: 640px) {
+        .boot-tabs { padding: 0 16px; }
+      }
+      .boot-tab {
+        position: relative; flex: 1 1 0; min-width: 0; min-height: 56px;
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 2px; padding: 8px 2px;
+        box-sizing: border-box; text-align: center; color: var(--boot-dim);
+      }
+      .boot-tab svg {
+        width: 20px; height: 20px; flex-shrink: 0;
+        fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round;
+      }
+      .boot-label {
+        white-space: nowrap; font-size: 9px; line-height: 1;
+        letter-spacing: -0.02em; font-weight: 500;
+      }
+      @media (min-width: 430px) {
+        .boot-label { font-size: 10px; }
+      }
+      @media (min-width: 640px) {
+        .boot-label { font-size: 12px; }
+      }
+      .boot-full { display: none; }
+      .boot-underline {
+        position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
+        border-radius: 999px; background: transparent;
+      }
+      .boot-tab.is-active { color: var(--boot-accent); }
+      .boot-tab.is-active .boot-label { font-weight: 600; }
+      .boot-tab.is-active .boot-underline { background: var(--boot-accent); }
+      @media (min-width: 1024px) {
+        .boot-tab {
+          min-height: 48px; flex-direction: row; gap: 6px; padding: 8px 4px;
+        }
+        .boot-label { font-size: 14px; letter-spacing: normal; }
+        .boot-short { display: none; }
+        .boot-full { display: inline; }
+      }
+      .boot-main {
+        flex: 1; min-height: 0; display: flex;
+        align-items: center; justify-content: center;
+      }
+      .boot-loading {
+        font-size: 14px; opacity: 0;
+        animation: boot-loading-in 300ms ease-out 2500ms forwards;
+      }
+      @keyframes boot-loading-in {
+        to { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-loading { animation: none; }
+      }
+      .boot-composer {
+        border-top: 1px solid var(--boot-border);
+        background: var(--boot-bg);
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      .boot-composer-inner {
+        max-width: 48rem; margin: 0 auto; display: flex;
+        align-items: flex-end; gap: 8px;
+      }
+      .boot-input {
+        flex: 1; min-width: 0; height: 46px; box-sizing: border-box;
+        display: flex; align-items: center; padding: 0 16px;
+        border: 1px solid var(--boot-border); border-radius: 16px;
+        background: var(--boot-surface);
+        font-size: 16px; line-height: 24px; white-space: nowrap;
+        overflow: hidden;
+        color: color-mix(in srgb, var(--boot-dim) 80%, transparent);
+      }
+      .boot-send {
+        width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--boot-accent); color: var(--boot-on-accent);
+        opacity: 0.4;
+      }
+      .boot-send svg {
+        width: 20px; height: 20px;
+        fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round;
+      }
+    </style>
+    <script src="./src/main.tsx" type="module"></script>
+    <script>
+      // Boot watchdog: if the app bundle has not mounted within 10
+      // seconds (slow wake, stalled load), say so and offer a reload
+      // instead of sitting on a blank shell forever, which reads as the
+      // whole app hanging. No-op once React replaces the boot shell.
+      (function () {
+        setTimeout(function () {
+          var shell = document.querySelector(".boot-shell");
+          if (!shell) return;
+          shell.textContent = "";
+          var box = document.createElement("div");
+          box.style.cssText = "text-align:center;padding:24px;max-width:320px;margin:auto";
+          var msg = document.createElement("p");
+          msg.textContent = "The Search is taking a while to load.";
+          msg.style.cssText = "margin:0 0 14px;line-height:1.5";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "Reload The Search";
+          btn.style.cssText =
+            "min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600";
+          btn.addEventListener("click", function () { location.reload(); });
+          box.appendChild(msg);
+          box.appendChild(btn);
+          shell.appendChild(box);
+        }, 10000);
+      })();
+    </script>
+  </head>
+  <body>
+    <div
+      data-generated-space-root=""
+    ><div class="boot-shell" role="status" aria-label="Loading The Search">
+        <div class="boot-header" aria-hidden="true">
+          <div class="boot-tabs">
+            <span class="boot-tab is-active" data-tab="chat"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span class="boot-label"><span class="boot-short">Chat</span><span class="boot-full">Chat</span></span><i class="boot-underline"></i></span>
+            <span class="boot-tab" data-tab="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="boot-label"><span class="boot-short">Goals</span><span class="boot-full">Goals &amp; Preferences</span></span><i class="boot-underline"></i></span>
+            <span class="boot-tab" data-tab="documents"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="boot-label"><span class="boot-short">Docs</span><span class="boot-full">Documents</span></span><i class="boot-underline"></i></span>
+            <span class="boot-tab" data-tab="presence"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="boot-label"><span class="boot-short">Presence</span><span class="boot-full">Online Presence</span></span><i class="boot-underline"></i></span>
+            <span class="boot-tab" data-tab="opportunities"><svg viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg><span class="boot-label"><span class="boot-short">Opportunities</span><span class="boot-full">Opportunities</span></span><i class="boot-underline"></i></span>
+            <span class="boot-tab" data-tab="agent"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="boot-label"><span class="boot-short">Agent</span><span class="boot-full">Search Agent</span></span><i class="boot-underline"></i></span>
+          </div>
+        </div>
+        <div class="boot-main" aria-hidden="true"><span class="boot-loading">Loading The Search…</span></div>
+        <div class="boot-composer" aria-hidden="true">
+          <div class="boot-composer-inner">
+            <div class="boot-input">Message Jarvis about your search…</div>
+            <div class="boot-send"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></div>
+          </div>
+        </div>
+      </div></div>
+    <script>
+      // The tab Rahul was on is retained on the server (localStorage is
+      // only the instant-paint cache, same key App.tsx uses; App.tsx
+      // reconciles with the server copy right after open, so the tab is
+      // retained even when this cache was cleared). If the cached tab is
+      // a non-Chat tab, mark it
+      // active in the shell and drop the chat composer, so the first
+      // frame already matches what React will paint instead of flashing
+      // Chat first. Runs during parsing, before first paint.
+      (function () {
+        try {
+          var raw = window.localStorage.getItem("the-search:active-tab");
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var tab = parsed && typeof parsed === "object" ? parsed.tab : raw;
+          if (!tab || tab === "chat") return;
+          var tabs = document.querySelectorAll(".boot-tab");
+          var found = false;
+          for (var i = 0; i < tabs.length; i++) {
+            var match = tabs[i].getAttribute("data-tab") === tab;
+            tabs[i].classList.toggle("is-active", match);
+            if (match) found = true;
+          }
+          if (found) {
+            var composer = document.querySelector(".boot-composer");
+            if (composer) composer.style.display = "none";
+          }
+        } catch (error) {}
+      })();
+    </script>
+  </body>
+</html>

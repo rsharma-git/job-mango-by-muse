@@ -1,0 +1,1 @@
+ALTER TABLE documents ADD COLUMN context TEXT NOT NULL DEFAULT '';
