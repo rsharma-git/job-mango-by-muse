@@ -1,0 +1,8 @@
+{
+  "description": "A job search space for chatting, setting goals and preferences, uploading documents to build a resume, tracking opportunities, and running search tasks.",
+  "entry": "client/dist/index.html",
+  "name": "The Search",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "the-search"
+}

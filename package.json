@@ -1,0 +1,34 @@
+{
+  "dependencies": {
+    "@hatch/space-sdk": "file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz",
+    "@tanstack/react-query": "5.100.10",
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "file:/home/hatch/workspace/space-deps/the-search/dbcbef5279ca43f741c22090b70270ed06ae62713bc9dd82ca9e2d4d3269be0957e043296df95c74182b813a17da3ef507762fba02bf347dc119493e13fa7f17.tgz",
+    "pdfjs-dist": "file:/home/hatch/workspace/space-deps/the-search/278767e35b29b00c14c42a44a157fa195a33f74f08000de66222e637183c27d91f4577368f1a5b51ea5c3f4a1ca746a554d2c5b614c033c0d9d5168787cb14d0.tgz",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "recharts": "2.15.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.2",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "tailwindcss": "4.1.13",
+    "tailwindcss-safe-area": "1.3.0",
+    "typescript": "5.6.3"
+  },
+  "name": "hatch-ts-space-the-search",
+  "overrides": {
+    "dommatrix": "file:/home/hatch/workspace/space-deps/the-search/977d97a7f4cb8166fc45ea9b54900522f5e663b828e274f1c655a2005ca1a10c3d44a10e1c164d9f21af256a835523e6ab763d1e53389e9a85fd3e9530e5e1c3.tgz"
+  },
+  "packageManager": "bun@1.3.10",
+  "private": true,
+  "scripts": {
+    "build": "bun run build:server && bun run build:client",
+    "build:client": "bun ./client/build.mjs",
+    "build:server": "cd server && bun build ./src/actions.ts --target=bun --outfile=./dist/actions.js",
+    "typecheck": "bun x tsc --noEmit -p client/tsconfig.json && bun x tsc --noEmit -p server/tsconfig.json"
+  },
+  "type": "module"
+}
